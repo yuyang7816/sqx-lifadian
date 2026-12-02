@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.app.order.db.mapper.OrderMapper">
+
+    <select id="page" resultType="com.sqx.app.order.domain.vo.OrdersVo">
+        SELECT
+            DISTINCT
+            o.*,
+            u.user_name AS userName,
+            u.phone,
+            u.avatar,
+            shop.`name` AS shopName,
+            shop.description AS shopDescription,
+            shop.img AS shopImg,
+            lh.`name` AS hairdresserName,
+            lsi.`name` AS itemName,
+            la.appointment_date,
+            ltp.start_time,
+            ltp.end_time,
+            EXISTS (SELECT * FROM evaluate e WHERE e.order_id = o.id AND e.user_id = #{param.userId}) as isComment
+        FROM
+            `orders` AS o
+        LEFT JOIN tb_user AS u ON o.user_id = u.user_id
+        LEFT JOIN lf_appointment AS la ON o.appointment_id = la.id
+        LEFT JOIN lf_time_period AS ltp ON la.time_period_id = ltp.id
+        LEFT JOIN lf_shop_info AS shop ON la.shop_id = shop.shop_id
+        LEFT JOIN lf_hairdresser AS lh ON la.hairdresser_id = lh.id
+        LEFT JOIN lf_service_item AS lsi ON la.item_id = lsi.id
+        LEFT JOIN pay_details pd ON o.order_no = pd.order_no
+        <where>
+            <if test="param.userId != null">
+                and o.user_id = #{param.userId}
+            </if>
+            <if test="param.status != null">
+                and o.status = #{param.status}
+            </if>
+            <if test="param.type != null">
+                and o.type = #{param.type}
+            </if>
+            <if test="param.orderNo != null and param.orderNo != ''">
+                and o.order_no = #{param.orderNo}
+            </if>
+            <if test="param.startTime != null and param.startTime != ''">
+                and o.create_time >= #{param.startTime}
+            </if>
+            <if test="param.endTime != null and param.endTime != ''">
+                and #{param.endTime} >= o.create_time
+            </if>
+            <if test="param.userName != null and param.userName != ''">
+                and u.user_name like concat('%', #{param.userName} ,'%')
+            </if>
+            <if test="param.phone != null and param.phone != ''">
+                and u.phone = #{param.phone}
+            </if>
+            <if test="param.shopId != null">
+                and shop.shop_id = #{param.shopId}
+            </if>
+            <if test="param.shopName != null and param.shopName != ''">
+                and shop.name like concat('%', #{param.shopName} ,'%')
+            </if>
+            <if test="param.hairdresserId != null">
+                and lh.id = #{param.hairdresserId}
+            </if>
+            <if test="param.hairdresserName != null and param.hairdresserName != ''">
+                and lh.name like concat('%', #{param.hairdresserName} ,'%')
+            </if>
+            <if test="param.itemId != null">
+                and lsi.id = #{param.itemId}
+            </if>
+            <if test="param.time != null">
+                and la.appointment_date >= #{param.time} AND la.appointment_date &lt; DATE_ADD(#{param.time}, INTERVAL 1 DAY)
+            </if>
+            <if test="param.itemName != null and param.itemName != ''">
+                and lsi.name like concat('%', #{param.itemName} ,'%')
+            </if>
+            <if test="param.hairdresserId != null">
+                and la.hairdresser_id = #{param.hairdresserId}
+            </if>
+        </where>
+        order by o.create_time desc
+    </select>
+    <select id="info" resultType="com.sqx.app.order.domain.vo.OrdersVo">
+        SELECT
+            o.*,
+            u.user_name AS userName,
+            u.phone,
+            u.avatar,
+            shop.`name` AS shopName,
+            shop.description AS shopDescription,
+            shop.img AS shopImg,
+            shop.shop_id,
+            lh.`name` AS hairdresserName,
+            lsi.`name` AS itemName,
+            la.appointment_date,
+            ltp.start_time,
+            ltp.end_time,
+            la.hairdresser_id,
+            la.time_period_id,
+            la.item_id
+        FROM
+            `orders` AS o
+        LEFT JOIN tb_user AS u ON o.user_id = u.user_id
+        LEFT JOIN lf_appointment AS la ON o.appointment_id = la.id
+        left join lf_time_period as ltp on la.time_period_id = ltp.id
+        LEFT JOIN lf_shop_info AS shop ON la.shop_id = shop.shop_id
+        LEFT JOIN lf_hairdresser AS lh ON la.hairdresser_id = lh.id
+        LEFT JOIN lf_service_item AS lsi ON la.item_id = lsi.id
+        where o.id = #{id}
+    </select>
+
+    <select id="shopOrderCount" resultType="com.sqx.app.order.domain.vo.ShopOrderCountVO">
+        SELECT
+            o.`status`,
+            COUNT(o.id) AS count
+        FROM
+            orders o
+            LEFT JOIN lf_appointment a ON o.appointment_id = a.id
+        WHERE
+            a.shop_id = #{shopId}
+        GROUP BY
+            o.`status`
+    </select>
+</mapper>

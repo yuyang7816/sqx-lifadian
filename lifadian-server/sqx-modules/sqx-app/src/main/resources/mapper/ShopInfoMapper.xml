@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.app.shop.db.mapper.ShopInfoMapper">
+    <update id="incrAmount">
+        update lf_shop_info SET amount = amount + #{amount} where shop_id = #{shopId}
+    </update>
+    <update id="decrAmount">
+        update lf_shop_info SET amount = amount - #{amount} where shop_id = #{shopId}
+    </update>
+
+    <select id="near" resultType="com.sqx.app.shop.domain.vo.ShopInfoVo">
+        SELECT
+            *,
+            ST_Distance_Sphere (location, POINT (#{lng}, #{lat})) AS distance
+        FROM
+            lf_shop_info
+        where status = 1
+        ORDER BY
+            distance
+        LIMIT 1
+    </select>
+
+    <select id="pageInfo" resultType="com.sqx.app.shop.domain.vo.ShopInfoVo">
+        SELECT
+            shop.*,
+            u.user_name,
+            u.phone,
+            u.avatar
+        FROM
+            lf_shop_info shop
+        LEFT JOIN tb_user u ON shop.user_id = u.user_id
+        <where>
+            <if test="param.userName != null and param.userName != ''">
+                and u.user_name like concat('%', #{param.userName} ,'%')
+            </if>
+            <if test="param.name != null and param.name != ''">
+                and shop.name like concat('%', #{param.name} ,'%')
+            </if>
+            <if test="param.status != null">
+                and shop.status = #{param.status}
+            </if>
+        </where>
+        ORDER BY shop.create_time DESC
+    </select>
+</mapper>

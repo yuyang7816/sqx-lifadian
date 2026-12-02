@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.app.appointment.db.mapper.AppointmentMapper">
+
+    <select id="pageInfo" resultType="com.sqx.app.appointment.domain.vo.AppointmentVo">
+        SELECT
+            a.*,
+            u.user_name,
+            u.phone,
+            u.avatar,
+            lsi.`name` AS serviceItemName,
+            lh.`name` AS hairdresserName,
+            shop.`name` AS shopName,
+            ltp.start_time,
+            ltp.end_time,
+            ha.hairdresserAppointmentNum,
+            hp.hairdresserProductNum
+        FROM
+            lf_appointment a
+        LEFT JOIN tb_user u ON a.user_id = u.user_id
+        LEFT JOIN lf_service_item lsi ON a.item_id = lsi.id
+        LEFT JOIN lf_hairdresser lh ON a.hairdresser_id = lh.id
+        LEFT JOIN lf_shop_info shop ON a.shop_id = shop.shop_id
+        LEFT JOIN lf_time_period ltp ON a.time_period_id = ltp.id
+        LEFT JOIN (SELECT hairdresser_id, COUNT(*) AS hairdresserAppointmentNum FROM lf_appointment GROUP BY hairdresser_id) ha ON a.hairdresser_id = ha.hairdresser_id
+        LEFT JOIN (SELECT hairdresser_id, COUNT(*) AS hairdresserProductNum FROM lf_production GROUP BY hairdresser_id) hp ON a.hairdresser_id = hp.hairdresser_id
+        <where>
+            <if test="param.userId != null">
+                and a.user_id = #{param.userId}
+            </if>
+            <if test="param.userName != null and param.userName != ''">
+                and u.user_name like concat('%', #{param.userName} ,'%')
+            </if>
+            <if test="param.shopId != null">
+                and a.shop_id = #{param.shopId}
+            </if>
+            <if test="param.shopName != null and param.shopName != ''">
+                and shop.name like concat('%', #{param.shopName} ,'%')
+            </if>
+            <if test="param.hairdresserId != null">
+                and a.hairdresser_id = #{param.hairdresserId}
+            </if>
+            <if test="param.hairdresserName != null and param.hairdresserName != ''">
+                and lh.name like concat('%', #{param.hairdresserName} ,'%')
+            </if>
+            <if test="param.itemId != null">
+                and a.item_id = #{param.itemId}
+            </if>
+            <if test="param.itemName != null and param.itemName != ''">
+                and lsi.name like concat('%', #{param.itemName} ,'%')
+            </if>
+            <if test="param.status != null">
+                and a.status = #{param.status}
+            </if>
+            <if test="param.startDate != null and param.endDate != null">
+                and a.create_time between #{param.startDate} and #{param.endDate}
+            </if>
+        </where>
+        ORDER BY a.create_time DESC
+    </select>
+
+    <select id="listHairdresserService" resultType="com.sqx.app.statistics.domain.HairdresserTodayVO">
+        SELECT
+            la.*,
+            lsi.`name` AS itemName,
+            ltp.start_time,
+            ltp.end_time,
+            ls.lat,
+            ls.lng,
+            ls.address,
+            ls.name as shopName,
+            o.id as orderId
+        FROM
+            lf_appointment la
+        LEFT JOIN lf_service_item lsi ON la.item_id = lsi.id
+        LEFT JOIN lf_time_period ltp ON la.time_period_id = ltp.id
+        LEFT JOIN lf_shop_info ls ON la.shop_id = ls.shop_id
+        left join orders o on la.id = o.appointment_id
+        WHERE
+            la.hairdresser_id = #{hairdresserId}
+          AND la.`status` = 1
+        <if test="startTime != null and endTime != null">
+            and la.create_time between #{startTime} and #{endTime}
+        </if>
+        ORDER BY la.create_time DESC
+    </select>
+
+    <select id="hairdresserOrder" resultType="com.sqx.app.order.domain.vo.HairdresserOrderVO">
+        SELECT
+            la.*,
+            o.user_id,
+            o.order_no,
+            lsi.`name` AS itemName,
+            ltp.start_time,
+            ltp.end_time
+        FROM
+            lf_appointment la
+        LEFT JOIN orders o ON la.id = o.appointment_id
+        LEFT JOIN lf_service_item lsi ON la.item_id = lsi.id
+        LEFT JOIN lf_time_period ltp ON la.time_period_id = ltp.id
+        where la.hairdresser_id = #{param.hairdresserId}
+        <if test="param.status != null">
+            and la.status = #{param.status}
+        </if>
+        ORDER BY
+            la.create_time DESC
+    </select>
+</mapper>

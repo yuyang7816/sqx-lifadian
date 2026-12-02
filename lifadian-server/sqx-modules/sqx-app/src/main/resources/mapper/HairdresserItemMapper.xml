@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.app.hairdresserItem.db.mapper.HairdresserItemMapper">
+
+    <select id="pageInfo" resultType="com.sqx.app.hairdresserItem.domain.vo.HairdresserItemVo">
+        SELECT
+            lsi.*
+        FROM
+            `lf_hairdresser_item` lhi
+        LEFT JOIN lf_service_item lsi ON lhi.item_id = lsi.id
+        <where>
+            <if test="param.hairdresserId != null">
+                and lhi.hairdresser_id = #{param.hairdresserId}
+            </if>
+        </where>
+        order by lsi.create_time desc
+    </select>
+
+    <select id="info" resultType="com.sqx.app.hairdresserItem.domain.vo.HairdresserItemVo">
+        SELECT
+        lsi.*
+        FROM
+        `lf_hairdresser_item` lhi
+        LEFT JOIN lf_service_item lsi ON lhi.item_id = lsi.id
+        where lhi.id = #{id}
+    </select>
+
+    <select id="hairdresserItem" resultType="com.sqx.app.hairdresserItem.domain.vo.HairdresserItemVo">
+        SELECT
+            lsi.*
+        FROM
+            `lf_hairdresser_item` lhi
+        LEFT JOIN lf_service_item lsi ON lhi.item_id = lsi.id
+        where lhi.hairdresser_id = #{hairdresserId}
+        and lhi.item_id = #{itemId}
+    </select>
+
+    <select id="hairdresserItemList" resultType="com.sqx.app.hairdresserItem.domain.vo.HairdresserItemVo">
+        SELECT
+            lsi.*
+        FROM
+            `lf_hairdresser_item` lhi
+        LEFT JOIN lf_service_item lsi ON lhi.item_id = lsi.id
+        where lhi.hairdresser_id = #{hairdresserId}
+    </select>
+</mapper>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.app.serviceItem.db.mapper.ServiceItemMapper">
+
+    <select id="pageInfo" resultType="com.sqx.app.serviceItem.domain.vo.ServiceItemVo">
+        SELECT
+            lsi.*,
+            lst.`name` as serviceTypeName,
+            shop.`name` as shopName
+        FROM
+            `lf_service_item` lsi
+        LEFT JOIN lf_service_type lst ON lsi.service_type_id = lst.id
+        LEFT JOIN lf_shop_info shop ON lsi.shop_id = shop.shop_id
+        <where>
+            <if test="param.shopId != null">
+                and lsi.shop_id = #{param.shopId}
+            </if>
+            <if test="param.serviceTypeId != null">
+                and lsi.service_type_id = #{param.serviceTypeId}
+            </if>
+            <if test="param.shopName != null and param.shopName != ''">
+                and shop.name like concat('%', #{param.shopName} ,'%')
+            </if>
+            <if test="param.serviceTypeName != null and param.serviceTypeName != ''">
+                and lst.name like concat('%', #{param.serviceTypeName} ,'%')
+            </if>
+            <if test="param.serviceName != null and param.serviceName != ''">
+                and lsi.name like concat('%', #{param.serviceName} ,'%')
+            </if>
+            <if test="param.status != null">
+                and lsi.status = #{param.status}
+            </if>
+        </where>
+        ORDER BY lsi.create_time DESC
+    </select>
+
+    <select id="shopServiceItemCount" resultType="com.sqx.app.serviceItem.domain.vo.ShopServiceItemCountVO">
+        SELECT
+            `status`,
+            count(*) as count
+        FROM
+            lf_service_item
+        where shop_id = #{shopId}
+        GROUP BY `status`
+    </select>
+</mapper>

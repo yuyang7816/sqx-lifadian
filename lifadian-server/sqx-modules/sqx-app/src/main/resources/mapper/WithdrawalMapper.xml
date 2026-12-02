@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.app.withdrawal.db.mapper.WithdrawalMapper">
+    <select id="pageInfo" resultType="com.sqx.app.withdrawal.domain.vo.WithdrawalVo">
+        SELECT
+            w.*,
+            wa.account_name,
+            wa.account_number,
+            u.user_name,
+            u.phone,
+            u.avatar
+        FROM
+            withdrawal w
+        LEFT JOIN withdrawal_account wa ON w.user_id = wa.user_id AND w.type = wa.type
+        LEFT JOIN tb_user u ON w.user_id = u.user_id
+        <where>
+            <if test="param.userId != null">
+                and w.user_id = #{param.userId}
+            </if>
+            <if test="param.userName != null and param.userName != ''">
+                and u.user_name like concat('%', #{param.userName} ,'%')
+            </if>
+            <if test="param.phone != null and param.phone != ''">
+                and u.phone like concat('%', #{param.phone} ,'%')
+            </if>
+            <if test="param.orderNo != null and param.orderNo != ''">
+                and w.order_no like concat('%', #{param.orderNo} ,'%')
+            </if>
+            <if test="param.state != null">
+                and w.state = #{param.state}
+            </if>
+            <if test="param.type != null">
+                and w.type = #{param.type}
+            </if>
+            <if test="param.startTime != null and param.endTime != null">
+                and w.create_time between #{param.startTime} and #{param.endTime}
+            </if>
+            <if test="param.userType != null">
+                and w.user_type = #{param.userType}
+            </if>
+        </where>
+        ORDER BY w.create_time DESC
+    </select>
+</mapper>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.app.card.userCard.db.mapper.UserCardMapper">
+
+    <update id="decrBalance">
+        update lf_user_card
+        set balance = balance - #{userCardAmount}
+        where id = #{userCardId}
+    </update>
+
+    <update id="incrBalance">
+        update lf_user_card
+        set balance = balance + #{cardAmount}
+        where id = #{userCardId}
+    </update>
+</mapper>

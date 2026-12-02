@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.app.hairdresser.db.mapper.HairdresserMapper">
+
+    <select id="pageByItem" resultType="com.sqx.app.hairdresser.domain.vo.HairdresserVo">
+        SELECT
+            lh.*,
+            u.avatar
+        FROM
+            lf_hairdresser lh
+        LEFT JOIN lf_hairdresser_item lhi ON lh.id = lhi.hairdresser_id
+        left join tb_user u on lh.user_id = u.user_id
+        WHERE
+            lhi.item_id = #{param.itemId}
+        <if test="param.name != null and param.name != ''">
+            and lh.name like concat('%', #{param.name} ,'%')
+        </if>
+        order by lh.create_time desc
+    </select>
+
+    <select id="pageInfo" resultType="com.sqx.app.hairdresser.domain.vo.HairdresserVo">
+        SELECT
+            lh.*,
+            lsi.`name` AS shopName,
+            u.avatar
+        FROM
+            lf_hairdresser lh
+        LEFT JOIN lf_shop_info lsi ON lh.shop_id = lsi.shop_id
+        left join tb_user u on lh.user_id = u.user_id
+        <where>
+            <if test="param.shopId != null">
+                and lh.shop_id = #{param.shopId}
+            </if>
+            <if test="param.hairdresserName != null and param.hairdresserName != ''">
+                and lh.name like concat('%', #{param.hairdresserName} ,'%')
+            </if>
+            <if test="param.status != null">
+                and lh.status = #{param.status}
+            </if>
+        </where>
+        ORDER BY lh.create_time DESC
+    </select>
+</mapper>

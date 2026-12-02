@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.app.evaluate.db.mapper.EvaluateMapper">
+
+    <select id="page" resultType="com.sqx.app.evaluate.domain.vo.EvaluateVo">
+        SELECT
+            e.id,
+            e.user_id,
+            e.order_id,
+            e.rate,
+            e.content,
+            e.img,
+            e.create_time,
+            e.update_time,
+            o.order_no,
+            u.user_name,
+            u.avatar,
+            lh.name as hairdresserName
+        FROM
+            evaluate AS e
+        LEFT JOIN orders AS o ON e.order_id = o.id
+        left join lf_appointment a on o.appointment_id = a.id
+        left join lf_hairdresser lh on a.hairdresser_id = lh.id
+        LEFT JOIN tb_user AS u ON e.user_id = u.user_id
+        <where>
+            <if test="param.orderId != null">
+                and e.order_id = #{param.orderId}
+            </if>
+            <if test="param.userId != null">
+                and e.user_id = #{param.userId}
+            </if>
+            <if test="param.userName != null and param.userName != ''">
+                and u.user_name like concat('%', #{param.userName} ,'%')
+            </if>
+            <if test="param.hairdresserId != null">
+                and a.hairdresser_id = #{param.hairdresserId}
+            </if>
+            <if test="param.orderNo != null and param.orderNo != ''">
+                and o.order_no like concat('%', #{param.orderNo} ,'%')
+            </if>
+            <if test="param.hairdresserName != null and param.hairdresserName != ''">
+                and lh.name like concat('%', #{param.hairdresserName} ,'%')
+            </if>
+            <if test="param.content != null and param.content != ''">
+                and e.content like concat('%', #{param.content} ,'%')
+            </if>
+            <if test="param.hairdresserName != null and param.hairdresserName != ''">
+                and lh.name like concat('%', #{param.hairdresserName} ,'%')
+            </if>
+        </where>
+        order by e.create_time desc
+    </select>
+</mapper>

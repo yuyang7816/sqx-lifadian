@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.app.transaction.db.mapper.ShopWalletTransactionMapper">
+
+    <select id="sumShopProfit" resultType="java.math.BigDecimal">
+        SELECT
+            SUM(amount)
+        FROM
+            shop_wallet_transaction
+        WHERE shop_id = #{shopId}
+          and direction = 1
+        <if test="startTime != null and endTime != null">
+            and create_time between #{startTime} and #{endTime}
+        </if>
+    </select>
+</mapper>
